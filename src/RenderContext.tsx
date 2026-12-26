@@ -2,6 +2,7 @@ import {createContext, isValidElement, memo, useContext, useId, useLayoutEffect,
     type ReactElement, type ReactNode} from "react";
 import type {RenderManager} from "./RenderManager";
 import type {ShapeSpec} from "./Shape";
+import {ParentTransform} from "./Transform";
 
 export const RenderContext = createContext<RenderManager | null>(null);
 const primitives = new Map<unknown, (props: Record<string, unknown>) => ShapeSpec>();
@@ -9,11 +10,12 @@ const primitives = new Map<unknown, (props: Record<string, unknown>) => ShapeSpe
 export function primitive<P extends object>(describe: (props: P) => ShapeSpec) {
     const component = memo(function Shape(props: P) {
         const manager = useContext(RenderContext);
+        const parent = useContext(ParentTransform);
         const id = useId();
         const marker = useRef<HTMLSpanElement>(null);
         useLayoutEffect(() => () => manager?.remove(id), [manager, id]);
         useLayoutEffect(() => {
-            if (marker.current) manager?.set(id, describe(props), marker.current);
+            if (marker.current) manager?.set(id, {...describe(props),parent}, marker.current);
         });
         // Inside user components React can move a keyed child without rendering it.
         return manager ? <span hidden ref={marker} data-react-canva=""/> : null;

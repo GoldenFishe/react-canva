@@ -49,6 +49,8 @@ export type EventRenderObject = {id: string, type: RenderObjectTypes, event: Eve
 export type Events = Partial<Record<EventName, (object: EventRenderObject) => void>>;
 
 export enum RenderObjectTypes {
+    IMAGE = "IMAGE",
+    PATH = "PATH",
     TEXT = "TEXT",
     ARC = "ARC",
     RECT = "RECT",

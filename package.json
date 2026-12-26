@@ -1,6 +1,6 @@
 {
   "name": "react-canva",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Draw interactive HTML canvas graphics in React with JSX. Compose 2D shapes and text, handle pointer events and animate with TypeScript support.",
   "main": "./dist/index.cjs",
   "exports": {
@@ -23,6 +23,8 @@
     "lint:fix": "oxlint --fix .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:mobile": "node scripts/mobile.mjs",
+    "test:safari": "node scripts/safari.mjs",
     "check": "npm run typecheck && npm run lint && npm test && npm run build && npm run site:build",
     "prepack": "npm run build",
     "site:dev": "vite --config site/vite.config.ts",

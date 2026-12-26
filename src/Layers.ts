@@ -135,7 +135,7 @@ export class Layers {
             if (this.coverage.hidden({left: left * sx, top: top * sy, right: right * sx, bottom: bottom * sy})) continue;
             visible.push(shape);
             // Do not infer opacity from arbitrary CSS colors, gradients or alpha.
-            if (shape.type === RenderObjectTypes.RECT && shape.props.fill &&
+            if (!shape.matrix && shape.type === RenderObjectTypes.RECT && shape.props.fill &&
                 this.opaque(ctx, shape.props.fill)) {
                 const b = shape.bounds;
                 this.coverage.cover({left: Math.ceil(b.left * sx), top: Math.ceil(b.top * sy),

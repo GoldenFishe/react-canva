@@ -354,8 +354,8 @@ export class RenderManager {
         if (left || top || right < ctx.canvas.width || bottom < ctx.canvas.height) {
             clip = {left: left / scaleX, top: top / scaleY, right: right / scaleX, bottom: bottom / scaleY};
             // Clipping a curved or diagonal path can change edge coverage in the browser.
-            for (const {area, type, props} of shapes) {
-                if (type === RenderObjectTypes.RECT && !props.stroke) continue;
+            for (const {area, type, props, matrix} of shapes) {
+                if (!matrix && type === RenderObjectTypes.RECT && !props.stroke) continue;
                 if (intersects(area, clip) && (area.left < clip.left || area.top < clip.top ||
                     area.right > clip.right || area.bottom > clip.bottom)) {
                     clip = viewport;
