@@ -17,7 +17,7 @@
 npm install react-canva
 ```
 
-Use React and React DOM 18 or 19. ESM, CommonJS and TypeScript declarations are included. This branch previews **0.3.0**. The install command fetches the published version shown by the npm badge. For the preview, build this branch and run `npm pack`, then install the resulting archive.
+Use React and React DOM 18 or 19. ESM, CommonJS and TypeScript declarations are included. Version 0.3.0 adds images, SVG paths, transforms, groups and drag interaction.
 
 ```tsx
 import { Canvas, Arc, Line } from "react-canva";
@@ -70,7 +70,7 @@ Keep the callback pure. Remove it to restore the original position. For user-fac
 
 ## API
 
-[API reference source](site/api/index.html) · [Preview locally](#development)
+[Interactive API reference](https://goldenfishe.github.io/react-canva/api/) · [Run locally](#development)
 
 
 | Component | Required props | Behavior |
@@ -175,9 +175,9 @@ Edit `site/` for website changes. Commit the generated `docs/` files with those 
 
 ### Browser matrix and publishing
 
-Run `node node_modules/playwright/cli.js install chromium firefox webkit` for the additional engines. Set `TEST_BROWSER` to `chromium`, `firefox` or `webkit` for `npm test`. The default is installed Chrome. After building the site, use `npm run test:mobile` for touch emulation. On macOS, enable Safari remote automation and run `npm run test:safari`. See [the comparison harness](bench/README.md) for methodology.
+Run `node node_modules/playwright/cli.js install chromium firefox webkit` for the additional engines. Set `TEST_BROWSER` to `chromium`, `firefox` or `webkit` for `npm test`. The default is installed Chrome. After building the site, use `npm run test:mobile` for touch emulation. On macOS, enable Safari remote automation and run `npm run test:safari`. See [the comparison harness](https://github.com/GoldenFishe/react-canva/tree/main/bench) for methodology.
 
-GitHub Actions checks pull requests and pushes to main. The publish job runs only for a published, non-prerelease GitHub Release whose tag matches the package version and whose commit belongs to main. It publishes the verified archive with npm provenance. Before the first release, the npm package owner must configure a GitHub Actions trusted publisher for `GoldenFishe/react-canva` and workflow `release.yml`, with publish permission. No long-lived npm token is used.
+GitHub Actions checks pull requests and pushes to main. The publish job runs only for a published, non-prerelease GitHub Release whose tag matches the package version and whose commit belongs to main. It publishes the verified archive with npm provenance. The npm trusted publisher is bound to `GoldenFishe/react-canva` and `release.yml`. No long-lived npm token is used.
 
 ## License
 
