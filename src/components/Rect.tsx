@@ -1,10 +1,6 @@
-import {FC, useContext, useEffect, useId} from "react";
-
-import {RenderContext} from "../RenderContext";
-import {BaseProps} from "./Canvas";
-import {RenderObject} from "../RenderObject";
-import {drawAtCanvas, getEventHandlersFromProps} from "../utils";
+import {primitive} from "../RenderContext";
 import {RenderObjectTypes} from "../Types";
+import type {BaseProps} from "./Canvas";
 
 export interface RectProps extends BaseProps {
     x: number;
@@ -13,36 +9,18 @@ export interface RectProps extends BaseProps {
     height: number;
 }
 
-const Rect: FC<RectProps> = (props) => {
-    const {
-        x,
-        y,
-        width,
-        height,
-        stroke,
-        fill
-    } = props;
-    const renderManager = useContext(RenderContext);
-    const ID = useId();
-    const events = getEventHandlersFromProps<RectProps>(props);
-    useEffect(() => {
-        const path = new Path2D();
-        const params = {
-            x,
-            y,
-            width,
-            height,
-            stroke,
-            fill
-        };
-        const draw = (ctx: CanvasRenderingContext2D) => {
+export default primitive(function Rect(props: RectProps) {
+    const {x, y, width, height} = props;
+    return {
+        type: RenderObjectTypes.RECT,
+        props,
+        geometry: [x, y, width, height],
+        build(path) {
             path.rect(x, y, width, height);
-            drawAtCanvas(ctx, path, stroke, fill);
-        };
-        const renderObject = new RenderObject(ID, RenderObjectTypes.RECT, draw, path, events, params);
-        renderManager?.addObject(renderObject);
-    }, [events, fill, height, renderManager, stroke, width, x, y]);
-    return null;
-};
-
-export default Rect;
+            return {
+                left: Math.min(x, x + width), top: Math.min(y, y + height),
+                right: Math.max(x, x + width), bottom: Math.max(y, y + height),
+            };
+        },
+    };
+});

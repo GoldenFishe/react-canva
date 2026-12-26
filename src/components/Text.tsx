@@ -1,10 +1,6 @@
-import {FC, useContext, useEffect, useId} from "react";
-
-import {RenderContext} from "../RenderContext";
-import {BaseProps} from "./Canvas";
-import {RenderObject} from "../RenderObject";
-import {getEventHandlersFromProps} from "../utils";
+import {primitive} from "../RenderContext";
 import {RenderObjectTypes} from "../Types";
+import type {BaseProps} from "./Canvas";
 
 export interface TextProps extends BaseProps {
     x: number;
@@ -13,47 +9,28 @@ export interface TextProps extends BaseProps {
     font: string;
 }
 
-const Text: FC<TextProps> = (props) => {
-    const {
-        x,
-        y,
-        text,
-        font,
-        stroke,
-        fill
-    } = props;
-    const renderManager = useContext(RenderContext);
-    const ID = useId();
-    const events = getEventHandlersFromProps<TextProps>(props);
-    useEffect(() => {
-        const path = new Path2D();
-        const params = {
-            x,
-            y,
-            text,
-            font,
-            stroke,
-            fill
-        };
-        const draw = (ctx: CanvasRenderingContext2D) => {
+export default primitive(function Text(props: TextProps) {
+    const {x, y, text, font, fill, stroke} = props;
+    return {
+        type: RenderObjectTypes.TEXT,
+        props,
+        geometry: [x, y, text, font],
+        build(_path, ctx) {
+            ctx.save();
             ctx.font = font;
-            const {
-                width,
-                actualBoundingBoxAscent
-            } = ctx.measureText(text);
-            path.rect(x, y - actualBoundingBoxAscent, width, actualBoundingBoxAscent);
-            if (fill) {
-                ctx.fillStyle = fill;
-                ctx.fillText(text, x, y);
-            }
-            if (stroke) {
-                ctx.strokeStyle = stroke;
-                ctx.strokeText(text, x, y);
-            }
-        };
-        renderManager?.addObject(new RenderObject(ID, RenderObjectTypes.TEXT, draw, path, events, params));
-    }, [events, fill, font, renderManager, stroke, text, x, y]);
-    return null;
-};
-
-export default Text;
+            const metrics = ctx.measureText(text);
+            ctx.restore();
+            return {
+                left: x - metrics.actualBoundingBoxLeft,
+                right: x + metrics.actualBoundingBoxRight,
+                top: y - metrics.actualBoundingBoxAscent,
+                bottom: y + metrics.actualBoundingBoxDescent,
+            };
+        },
+        paint(ctx) {
+            ctx.font = font;
+            if (fill) ctx.fillText(text, x, y);
+            if (stroke) ctx.strokeText(text, x, y);
+        },
+    };
+});

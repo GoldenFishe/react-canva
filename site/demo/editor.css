@@ -1,0 +1,43 @@
+.playground{padding-top:40px;padding-bottom:50px}
+.playground h1{font-size:clamp(40px,4vw,56px);margin:10px 0}
+.playground>p{color:var(--muted);font-size:16px}
+#editor{background:white;border:1px solid var(--border);border-radius:18px;overflow:hidden;margin-top:26px}
+.toolbar,.tools,.tools button,.panel-title,.row,.row button,.layers button,.paint,.paint label,.dialog-actions{display:flex;align-items:center}
+.toolbar{padding:14px 18px;gap:10px;border-bottom:1px solid var(--border);justify-content:space-between}
+.toolbar select,.fields input:not([type=color],[type=checkbox]){background:#f8f8fa;border:1px solid #dfdee3;border-radius:7px;min-width:0;padding:8px 10px;font-size:14px;font-weight:600}
+.toolbar select{max-width:160px}
+.toolbar .icon{border-radius:8px}
+.tools{gap:4px;margin:auto}
+.tools button,.row button,.layers button{font-size:14px;font-weight:700;gap:8px;border-radius:7px;padding:10px 12px}
+.tools button:hover,.row button:not(:disabled):hover,.layers button:hover,.layers [aria-pressed=true]{background:#efeaff;color:#5536d9}
+.toolbar .primary,.dialog-actions>*{min-height:42px;font-size:14px;padding:0 16px;gap:8px}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 295px}
+.stage{position:relative;display:grid;place-items:center;padding:45px 5% 60px;background-color:#f3f2f6}
+.board{position:relative;width:100%;touch-action:none;background:white;box-shadow:0 3px 6px #20193709,0 16px 35px #2c1d510f;cursor:grab}
+.board:active{cursor:grabbing}
+.empty{pointer-events:none;position:absolute;top:45%;width:100%;text-align:center;font-size:14px;color:var(--muted)}
+.meter{position:absolute;bottom:19px;font:12px var(--mono);color:#53515a;background:#f3f2f6;padding:4px 8px}
+aside{border-left:1px solid var(--border)}
+.panel-title{padding:12px 18px;justify-content:space-between;min-height:50px;border-bottom:1px solid #ebeaf0;font-size:15px}
+.panel-title span,.hint{color:var(--muted);font-size:13px}
+.hint{padding:20px}
+.row button{padding:7px}
+.fields,.layers{padding:16px 18px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-bottom:1px solid var(--border)}
+.fields label{min-width:0;font-size:12px;color:#524f5d;font-weight:700;gap:6px}
+.fields input:not([type=color],[type=checkbox]){width:100%;font:14px/1.4 var(--mono);margin-top:4px;color:var(--ink)}
+.wide{grid-column:1/-1}
+.paint{justify-content:space-between}
+.paint input[type=checkbox]{accent-color:var(--violet);margin:0;width:15px;height:15px}
+.swatch{border:1px solid var(--border);padding:3px 10px 3px 4px;border-radius:7px;font-family:var(--mono);text-transform:uppercase}
+input[type=color]{width:28px;height:28px;border:0;background:none;padding:0;cursor:pointer}
+.layers{max-height:195px;overflow:auto;padding:9px 12px}
+.layers button{width:100%;text-align:left;padding:9px 10px;font-size:13px}
+.layers i{margin-left:auto;width:13px;height:13px;border-radius:50%;border:1px solid #1918211c}
+dialog{background:white;border:0;border-radius:16px;padding:0;width:min(90vw,800px);color:inherit}
+dialog::backdrop{background:#13102980}
+dialog pre{background:#1d1b27;color:#efedf9;max-height:55vh;font-size:13px}
+.dialog-actions{justify-content:end;gap:10px;padding:18px}
+@media(max-width:940px){.toolbar{flex-wrap:wrap}.tools{order:3;width:100%;justify-content:center}.toolbar select{margin-right:0}.toolbar .primary{margin-left:auto}.toolbar{justify-content:start}.bench{grid-template-columns:minmax(0,1fr) 256px}}
+@media(max-width:740px){.bench{grid-template-columns:1fr}.stage{padding:24px 4% 49px}.meter{bottom:10px}.playground{padding:26px 0}.playground>p{font-size:14px}.toolbar{padding:12px;gap:6px}.toolbar select{max-width:110px}.tools{justify-content:space-between}.tools button{padding:9px 3px;gap:4px;font-size:13px}.toolbar .primary,.dialog-actions>*{padding:0 10px;font-size:13px}.panel-title{padding:10px 16px}.row button{padding:11px}.fields{padding:14px}.fields input:not([type=color],[type=checkbox]){font-size:16px}.layers button{min-height:42px}.dialog-actions{padding:12px}aside{border:0;border-top:1px solid var(--border)}}
+@media(max-width:390px){.toolbar select{max-width:96px}.tools svg{display:none}.toolbar svg{width:15px}.toolbar .primary{gap:5px}.toolbar .icon{width:34px;height:36px}}

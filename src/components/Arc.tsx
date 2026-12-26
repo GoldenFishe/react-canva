@@ -1,10 +1,6 @@
-import {FC, useContext, useEffect, useId, useRef} from "react";
-
-import {BaseProps} from "./Canvas";
-import {RenderContext} from "../RenderContext";
-import {RenderObject} from "../RenderObject";
-import {drawAtCanvas, getEventHandlersFromProps} from "../utils";
+import {primitive} from "../RenderContext";
 import {RenderObjectTypes} from "../Types";
+import type {BaseProps} from "./Canvas";
 
 export interface ArcProps extends BaseProps {
     x: number;
@@ -15,39 +11,16 @@ export interface ArcProps extends BaseProps {
     anticlockwise?: boolean;
 }
 
-const Arc: FC<ArcProps> = (props) => {
-    const {
-        x,
-        y,
-        radius,
-        startAngle,
-        endAngle,
-        anticlockwise,
-        stroke,
-        fill
-    } = props;
-    const renderManager = useContext(RenderContext);
-    const ID = useId();
-    const events = getEventHandlersFromProps<ArcProps>(props);
-    useEffect(() => {
-        const path = new Path2D();
-        const params = {
-            x,
-            y,
-            radius,
-            startAngle,
-            endAngle,
-            anticlockwise,
-            stroke,
-            fill
-        };
-        const draw = (ctx: CanvasRenderingContext2D) => {
+export default primitive(function Arc(props: ArcProps) {
+    const {x, y, radius, startAngle, endAngle, anticlockwise} = props;
+    return {
+        type: RenderObjectTypes.ARC,
+        props,
+        geometry: [x, y, radius, startAngle, endAngle, anticlockwise],
+        build(path) {
+            if (radius < 0) return {left: x, top: y, right: x, bottom: y};
             path.arc(x, y, radius, startAngle, endAngle, anticlockwise);
-            drawAtCanvas(ctx, path, stroke, fill);
-        };
-        renderManager?.addObject(new RenderObject(ID, RenderObjectTypes.ARC, draw, path, events, params));
-    }, [anticlockwise, endAngle, events, fill, radius, renderManager, startAngle, stroke, x, y]);
-    return null;
-};
-
-export default Arc;
+            return {left: x - radius, top: y - radius, right: x + radius, bottom: y + radius};
+        },
+    };
+});

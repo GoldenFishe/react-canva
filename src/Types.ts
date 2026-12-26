@@ -1,68 +1,56 @@
-import {MouseEvent, PointerEvent} from "react";
+import type {MouseEvent, PointerEvent} from "react";
 
-import {IRenderObject} from "./RenderObject";
-import {RectProps} from "./components/Rect";
-import {ArcProps} from "./components/Arc";
-import {LineProps} from "./components/Line";
-import {TextProps} from "./components/Text";
+export const eventNames = [
+    "onAuxClick",
+    "onAuxClickCapture",
+    "onClick",
+    "onClickCapture",
+    "onContextMenu",
+    "onContextMenuCapture",
+    "onDoubleClick",
+    "onDoubleClickCapture",
+    "onMouseDown",
+    "onMouseDownCapture",
+    "onMouseEnter",
+    "onMouseLeave",
+    "onMouseMove",
+    "onMouseMoveCapture",
+    "onMouseOut",
+    "onMouseOutCapture",
+    "onMouseOver",
+    "onMouseOverCapture",
+    "onMouseUp",
+    "onMouseUpCapture",
+    "onPointerDown",
+    "onPointerDownCapture",
+    "onPointerMove",
+    "onPointerMoveCapture",
+    "onPointerUp",
+    "onPointerUpCapture",
+    "onPointerCancel",
+    "onPointerCancelCapture",
+    "onPointerEnter",
+    "onPointerEnterCapture",
+    "onPointerLeave",
+    "onPointerLeaveCapture",
+    "onPointerOver",
+    "onPointerOverCapture",
+    "onPointerOut",
+    "onPointerOutCapture",
+    "onGotPointerCapture",
+    "onGotPointerCaptureCapture",
+    "onLostPointerCapture",
+    "onLostPointerCaptureCapture",
+] as const;
 
-export type EventName = keyof Events;
-export type Event = MouseEvent | PointerEvent;
-export type EventRenderObject = Pick<IRenderObject, "id" | "type"> & { event: Event, eventType: EventName };
+export type EventName = typeof eventNames[number];
+export type Event = MouseEvent<HTMLCanvasElement> | PointerEvent<HTMLCanvasElement>;
+export type EventRenderObject = {id: string, type: RenderObjectTypes, event: Event, eventType: EventName};
+export type Events = Partial<Record<EventName, (object: EventRenderObject) => void>>;
 
-export type Params = RectParams | ArcParams | LineParams | TextParams;
-export type RectParams = Pick<RectProps, "stroke" | "fill">;
-export type ArcParams = Pick<ArcProps, "stroke" | "fill">;
-export type LineParams = Pick<LineProps, "stroke" | "fill">;
-export type TextParams = Pick<TextProps, "stroke" | "fill">;
-
-// eslint-disable-next-line no-shadow
 export enum RenderObjectTypes {
     TEXT = "TEXT",
     ARC = "ARC",
     RECT = "RECT",
     LINE = "LINE"
-}
-
-export interface Events {
-    onAuxClick?: (object: EventRenderObject) => void;
-    onAuxClickCapture?: (object: EventRenderObject) => void;
-    onClick?: (object: EventRenderObject) => void;
-    onClickCapture?: (object: EventRenderObject) => void;
-    onContextMenu?: (object: EventRenderObject) => void;
-    onContextMenuCapture?: (object: EventRenderObject) => void;
-    onDoubleClick?: (object: EventRenderObject) => void;
-    onDoubleClickCapture?: (object: EventRenderObject) => void;
-    onMouseDown?: (object: EventRenderObject) => void;
-    onMouseDownCapture?: (object: EventRenderObject) => void;
-    onMouseEnter?: (object: EventRenderObject) => void;
-    onMouseLeave?: (object: EventRenderObject) => void;
-    onMouseMove?: (object: EventRenderObject) => void;
-    onMouseMoveCapture?: (object: EventRenderObject) => void;
-    onMouseOut?: (object: EventRenderObject) => void;
-    onMouseOutCapture?: (object: EventRenderObject) => void;
-    onMouseOver?: (object: EventRenderObject) => void;
-    onMouseOverCapture?: (object: EventRenderObject) => void;
-    onMouseUp?: (object: EventRenderObject) => void;
-    onMouseUpCapture?: (object: EventRenderObject) => void;
-    onPointerDown?: (object: EventRenderObject) => void;
-    onPointerDownCapture?: (object: EventRenderObject) => void;
-    onPointerMove?: (object: EventRenderObject) => void;
-    onPointerMoveCapture?: (object: EventRenderObject) => void;
-    onPointerUp?: (object: EventRenderObject) => void;
-    onPointerUpCapture?: (object: EventRenderObject) => void;
-    onPointerCancel?: (object: EventRenderObject) => void;
-    onPointerCancelCapture?: (object: EventRenderObject) => void;
-    onPointerEnter?: (object: EventRenderObject) => void;
-    onPointerEnterCapture?: (object: EventRenderObject) => void;
-    onPointerLeave?: (object: EventRenderObject) => void;
-    onPointerLeaveCapture?: (object: EventRenderObject) => void;
-    onPointerOver?: (object: EventRenderObject) => void;
-    onPointerOverCapture?: (object: EventRenderObject) => void;
-    onPointerOut?: (object: EventRenderObject) => void;
-    onPointerOutCapture?: (object: EventRenderObject) => void;
-    onGotPointerCapture?: (object: EventRenderObject) => void;
-    onGotPointerCaptureCapture?: (object: EventRenderObject) => void;
-    onLostPointerCapture?: (object: EventRenderObject) => void;
-    onLostPointerCaptureCapture?: (object: EventRenderObject) => void;
 }

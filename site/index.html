@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<!--head-->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"react-canva","description":"__DESCRIPTION__","version":"__VERSION__","url":"__CANONICAL__","codeRepository":"https://github.com/GoldenFishe/react-canva","programmingLanguage":"TypeScript","inLanguage":"en","sameAs":"https://www.npmjs.com/package/react-canva","keywords":"React, HTML canvas, JSX, TypeScript, 2D graphics, animation","workExample":"https://goldenfishe.github.io/react-canva/demo/","license":"https://opensource.org/license/mit/","runtimePlatform":"Web browser"}
+</script>
+</head><body>
+<!--navigation-->
+<main id="main" class="wrap">
+<section class="hero" aria-label="Introduction">
+  <div class="pitch">
+    <div class="eyebrow"><i></i> react-canva <span>v__VERSION__</span></div>
+    <h1>Draw on canvas<br>with <em>JSX.</em></h1>
+    <p>Build interactive 2D graphics with React components. Draw shapes, handle pointer events and animate layers on a single HTML canvas.</p>
+    <div class="actions">
+      <a class="primary" href="/react-canva/demo/">Open playground <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+      <button class="install" data-copy="command" title="Copy install command"><code id="command">npm i react-canva</code><span aria-live="polite" class="copyLabel">Copy</span><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg></button>
+    </div>
+    <ul class="traits"><li>React 18 &amp; 19</li><li>TypeScript</li><li>MIT license</li></ul>
+  </div>
+  <div id="art" class="art grid"><noscript>Enable JavaScript to explore the live canvas.</noscript></div>
+</section>
+<section class="guide" id="start">
+    <div class="section-heading"><div><div class="eyebrow">Quick start</div><h2>From JSX to pixels.</h2></div>
+    <p>Install the package in a React app, give the parent a height and paste this component into your project.</p></div>
+    <div class="sample">
+      <div class="source"><div class="strip">Orbit.tsx <button data-copy="snippet"><span aria-live="polite">Copy code</span></button></div>
+<pre><code id="snippet"><b>import</b> { Canvas, Arc, Line } <b>from</b> <i>"react-canva"</i>;
+
+<b>export default function</b> Orbit() {
+  <b>return</b> (
+    &lt;<u>div</u> style={{ width: 280, height: 200 }}&gt;
+      &lt;<u>Canvas</u>&gt;
+        &lt;<u>Arc</u> x={140} y={100} radius={72}
+          startAngle={0} endAngle={2 * Math.PI}
+          fill=<i>"#6345ff"</i> /&gt;
+        &lt;<u>Line</u> x1={22} y1={158} x2={258} y2={42}
+          stroke=<i>"#ff572e"</i> lineWidth={8} /&gt;
+      &lt;/<u>Canvas</u>&gt;
+    &lt;/<u>div</u>&gt;
+  );
+}</code></pre></div>
+      <div class="result grid"><div id="orbit" role="img" aria-label="Purple circle crossed by an orange line"></div>
+        <a href="/react-canva/demo/?scene=orbit">Edit this scene ↗</a></div>
+    </div>
+</section>
+<section id="api">
+  <div class="section-heading"><div><div class="eyebrow">Component API</div><h2>Five building blocks.</h2></div>
+    <p>Coordinates are in CSS pixels. Use <code>fill</code> and <code>stroke</code> for color, <code>onClick</code> for interaction and <code>offsetAt</code> for motion.</p></div>
+  <div class="reference">
+    <div><h3>Canvas</h3><p>Fills its parent and tracks display density.</p><code>children</code></div>
+    <div><h3>Rect</h3><p>Place a rectangle by its top left corner.</p><code>x, y, width, height</code></div>
+    <div><h3>Arc</h3><p>Draw a circle or part of one. Angles use radians.</p><code>x, y, radius, startAngle, endAngle</code></div>
+    <div><h3>Line</h3><p>Connect two points with a stroke.</p><code>x1, y1, x2, y2</code></div>
+    <div><h3>Text</h3><p>Position a label on its alphabetic baseline.</p><code>x, y, text, font</code></div>
+  </div>
+  <a class="textlink" href="https://github.com/GoldenFishe/react-canva#api">Read the full API on GitHub ↗</a>
+</section>
+</main>
+<footer><div class="wrap"><strong>react-canva</strong><a href="https://github.com/GoldenFishe/react-canva/issues">Report an issue ↗</a><a href="/react-canva/notices.txt">Third-party licenses</a></div></footer>
+<script type="module" src="/home.tsx"></script>
+</body></html>

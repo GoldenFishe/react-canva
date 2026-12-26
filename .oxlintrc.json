@@ -1,0 +1,6 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "vitest"],
+  "categories": {"correctness": "error"},
+  "ignorePatterns": ["docs/**", "dist/**"]
+}
