@@ -2,6 +2,7 @@ import {spawn} from "node:child_process";
 import {setTimeout as sleep} from "node:timers/promises";
 import assert from "node:assert/strict";
 import {PNG} from "pngjs";
+import {writeFileSync} from "node:fs";
 import {base,startSite} from "./site-server.mjs";
 
 if(process.platform!=="darwin")throw Error("Requires Safari on macOS");
@@ -23,6 +24,20 @@ try{
     session="/session/"+info.sessionId;
     console.log("Native Safari",info.capabilities.browserVersion);
     const js=script=>command(session+"/execute/sync",{script,args:[]});
+    await command(session+"/url",{url:base+"robots.txt"});
+    const probes = await js(`
+        return [false,true].map(willReadFrequently=>{
+            const c=document.createElement('canvas');
+            c.width=128;c.height=96;
+            document.body.append(c);
+            const g=c.getContext('2d',{willReadFrequently});
+            g.fillStyle='red';g.fillRect(0,0,128,96);
+            try{return {willReadFrequently,pixel:Array.from(g.getImageData(5,5,1,1).data)};}
+            catch(e){return {willReadFrequently,error:e.name+' '+e.message};}
+        });
+    `);
+    console.log("Native HTML canvas controls", JSON.stringify(probes));
+    writeFileSync("safari-control.png",Buffer.from(await command(session+"/screenshot"),"base64"));
     async function verifyCanvas(selector) {
         await check("document.querySelector('"+selector+"')?.height>0");
         const rect = await js(`
@@ -38,7 +53,10 @@ try{
         console.log(selector,rect);
         // Validate pixels that Safari composited into the viewport, independent
         // of in-page canvas readback permissions in a WebDriver session.
-        const png=PNG.sync.read(Buffer.from(await command(session+"/screenshot"),"base64"));
+        const bytes=Buffer.from(await command(session+"/screenshot"),"base64");
+        const png=PNG.sync.read(bytes);
+        console.log("viewport capture",png.width,png.height);
+        writeFileSync("safari-"+selector.split(" ")[0].slice(1)+".png",bytes);
         const sx=png.width/rect.vw, sy=png.height/rect.vh;
         let ink=0;
         for(let y=Math.max(0,Math.ceil(rect.y*sy));y<Math.min(png.height,(rect.y+rect.h)*sy);y++){
@@ -78,6 +96,7 @@ try{
         assert.ok((await js("return navigator.userAgent")).includes("Safari"));
         console.log(route||"/","passed");
     }
+    assert.deepEqual(probes[0].pixel,[255,0,0,255]);
 } finally {
     try{if(session)await command(session,undefined,"DELETE");}
     finally{driver.kill();await site.close();}
