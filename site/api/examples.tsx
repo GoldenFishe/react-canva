@@ -14,6 +14,7 @@ function Lab() {
     const [value,change] = useState(40);
     const [running,play] = useState(false);
     const [hits,click] = useState(0);
+    const [imageState,setImageState] = useState("loading");
     const drag = useDrag();
     function reset(){
         drag.reset();
@@ -31,7 +32,8 @@ function Lab() {
         Arc:<Arc x={120} y={90} radius={value} startAngle={0} endAngle={2*Math.PI} fill={orange}/>,
         Line:<Line x1={20} y1={135} x2={220} y2={45} stroke={color} lineWidth={value/3}/>,
         Text:<Text x={12} y={100} text="Hello!" font={value+"px sans-serif"} fill={color}/>,
-        Image:<Image src={logo} x={120-value} y={90-value} width={2*value} height={2*value}/>,
+        Image:<Image src={logo} x={120-value} y={90-value} width={2*value} height={2*value}
+            onLoad={()=>setImageState("loaded")} onError={()=>setImageState("failed")}/>,
         Path:<Path d={star} transform={{x:120,y:90,rotation}} fill={orange}/>,
         Group:<Group transform={{x:120,y:90,rotation}}>
             <Rect x={-68} y={-40} width={136} height={80} fill={color}/>
@@ -68,10 +70,15 @@ function Lab() {
     const label = {Path:"Rotation",Group:"Rotation",Line:"Weight",offsetAt:"Distance",Arc:"Radius"} as Partial<Record<Name,string>>;
     return <>
         <div className="switches">{names.map(item=><button key={item} data-name={item} aria-pressed={name===item}
-            onClick={()=>{reset();select(item);}}>{item}</button>)}</div>
+            onClick={()=>{if(name!==item)setImageState("loading");reset();select(item);}}>{item}</button>)}</div>
         <div className="sample">
             <div className="result grid">
-                <div id="preview" data-x={drag.x} data-drag={name==="useDrag"}><Canvas>{examples[name]}</Canvas></div>
+                <div id="preview" data-x={drag.x} data-drag={name==="useDrag"} data-image={name==="Image"?imageState:undefined}>
+                    <Canvas>{examples[name]}</Canvas>
+                </div>
+                {name==="Image" && imageState!=="loaded" && <span role="status">
+                    {imageState==="loading"?"Loading image…":"The image could not be loaded."}
+                </span>}
                 <div className="adjust">
                     {name==="useDrag" ? <span>Drag the square</span> : name==="Events" ?
                         <button onClick={()=>click(n=>n+1)}>Click circle · {hits}</button> :

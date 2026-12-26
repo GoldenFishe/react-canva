@@ -87,7 +87,14 @@ try{
             for(const name of ["Path","Group","Image","useDrag"]){
                 await js("document.querySelector('[data-name="+name+"]').click()");
                 await check("document.querySelector('#example').textContent.includes('"+name+"')");
+                if(name==="Image"){
+                    await check("document.getElementById('preview').dataset.image!=='loading'");
+                    assert.equal(await js("return document.getElementById('preview').dataset.image"),"loaded");
+                }
+                // Switching tabs updates the code before the next canvas frame.
+                await check("document.querySelector('#preview canvas').getContext('2d').getImageData(0,0,240,180).data.some(v=>v>0)");
                 await verifyCanvas("#preview canvas");
+                console.log(name,"passed");
             }
         }else{
             await js("document.querySelector('[aria-label=\"Next artwork\"]').click()");
