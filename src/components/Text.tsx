@@ -18,7 +18,7 @@ export default primitive(function Text(props: TextProps) {
         build(_path, ctx) {
             ctx.save();
             ctx.font = font;
-            const metrics = ctx.measureText(text);
+            const metrics = ctx.measureText(text.trimEnd());
             ctx.restore();
             return {
                 left: x - metrics.actualBoundingBoxLeft,

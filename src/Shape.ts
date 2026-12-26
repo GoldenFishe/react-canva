@@ -1,5 +1,6 @@
 import type {BaseProps} from "./components/Canvas";
 import {RenderObjectTypes} from "./Types";
+import {compose, project} from "./Transform";
 
 export interface Bounds {
     left: number;
@@ -9,6 +10,7 @@ export interface Bounds {
 }
 
 export interface ShapeSpec {
+    parent?: DOMMatrixReadOnly;
     type: RenderObjectTypes;
     props: BaseProps;
     geometry: unknown[];
@@ -17,6 +19,8 @@ export interface ShapeSpec {
 }
 
 export interface Shape extends ShapeSpec {
+    matrix?: DOMMatrixReadOnly;
+    inverse?: DOMMatrixReadOnly;
     id: string;
     marker: HTMLElement | null;
     path: Path2D | null;
@@ -46,7 +50,7 @@ export function move(shape: Shape, x: number, y: number) {
     const motion = shape.motion!;
     motion.x = x;
     motion.y = y;
-    translate(shape.bounds, motion.bounds, x, y);
+    if (!shape.matrix) translate(shape.bounds, motion.bounds, x, y);
     if (shape.area !== shape.bounds) translate(shape.area, motion.area, x, y);
 }
 
@@ -58,12 +62,14 @@ export function updateShape(ctx: CanvasRenderingContext2D, id: string, marker: H
     const interactive = Object.keys(props).some(key => key.startsWith("on"));
     const reuse = previous && previous.type === type &&
         geometry.every((value, i) => Object.is(value, previous.geometry[i]));
-    if (reuse && !!props.offsetAt === !!previous.motion && styles.every(key => props[key] === previous.props[key])) {
+    if (reuse && previous.parent === spec.parent && previous.props.transform === props.transform &&
+        !!props.offsetAt === !!previous.motion && styles.every(key => props[key] === previous.props[key])) {
         previous.props = props;
         previous.interactive = interactive;
         return previous;
     }
-    if (type === RenderObjectTypes.RECT && !props.stroke) {
+    const matrix = compose(spec.parent,props.transform);
+    if (type === RenderObjectTypes.RECT && !props.stroke && !matrix) {
         const [x, y, w, h] = geometry as number[];
         const bounds = reuse && !previous.motion && !props.offsetAt ? previous.bounds : {
             left: Math.min(x, x + w), top: Math.min(y, y + h),
@@ -79,11 +85,12 @@ export function updateShape(ctx: CanvasRenderingContext2D, id: string, marker: H
     const extent = type === RenderObjectTypes.TEXT && (props.lineJoin ?? "miter") === "miter"
         ? (Number.isFinite(miter) && miter > 0 ? miter : 10) : Math.SQRT2;
     const pad = props.stroke ? half * Math.max(extent, 1) : 0;
-    const area = {
+    const local = {
         left: bounds.left - pad, top: bounds.top - pad,
         right: bounds.right + pad, bottom: bounds.bottom + pad,
     };
-    return withMotion({...spec, id, marker, path, bounds, area, interactive});
+    const area = matrix && type !== RenderObjectTypes.PATH ? project(matrix,local) : local;
+    return withMotion({...spec, id, marker, path, bounds, area, interactive, matrix, inverse:matrix?.inverse()});
 }
 
 export function intersects(a: Bounds, b: Bounds) {
@@ -98,10 +105,12 @@ function setStroke(ctx: CanvasRenderingContext2D, props: BaseProps) {
     if (props.miterLimit !== undefined) ctx.miterLimit = props.miterLimit;
 }
 
-export function draw(ctx: CanvasRenderingContext2D, {props, paint, path, bounds, motion}: Shape) {
-    if (!props.fill && !props.stroke) return;
+export function draw(ctx: CanvasRenderingContext2D, {props, paint, path, bounds, motion, matrix, inverse, type}: Shape) {
+    if (!props.fill && !props.stroke && type !== RenderObjectTypes.IMAGE) return;
+    if (inverse && !Number.isFinite(inverse.a)) return;
     ctx.save();
     if (path && motion) ctx.translate(motion.x, motion.y);
+    if (matrix) ctx.transform(matrix.a,matrix.b,matrix.c,matrix.d,matrix.e,matrix.f);
     if (props.stroke) {
         setStroke(ctx, props);
         ctx.strokeStyle = props.stroke;
@@ -120,16 +129,22 @@ export function hit(ctx: CanvasRenderingContext2D, shape: Shape, x: number, y: n
     const {area, props, path, type} = shape;
     if (x < area.left || x > area.right || y < area.top || y > area.bottom) return false;
     if (!path) return !!props.fill && area.left < area.right && area.top < area.bottom;
+    if (shape.inverse) {
+        if (!Number.isFinite(shape.inverse.a)) return false;
+        const point = shape.inverse.transformPoint({x:x-(shape.motion?.x ?? 0),y:y-(shape.motion?.y ?? 0)});
+        x = point.x;
+        y = point.y;
+    }
     if (type === RenderObjectTypes.TEXT) {
         const {bounds} = shape;
         return !!(props.fill || props.stroke) && x >= bounds.left && x <= bounds.right &&
             y >= bounds.top && y <= bounds.bottom;
     }
-    if (shape.motion) {
+    if (shape.motion && !shape.inverse) {
         x -= shape.motion.x;
         y -= shape.motion.y;
     }
-    if (props.fill && ctx.isPointInPath(path, x, y)) return true;
+    if ((props.fill || type === RenderObjectTypes.IMAGE) && ctx.isPointInPath(path, x, y)) return true;
     if (!props.stroke) return false;
     ctx.save();
     setStroke(ctx, props);

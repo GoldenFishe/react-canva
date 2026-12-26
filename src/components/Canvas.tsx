@@ -3,8 +3,10 @@ import {ReactNode, useId, useLayoutEffect, useRef, useState} from "react";
 import {RenderContext} from "../RenderContext";
 import {RenderManager} from "../RenderManager";
 import {Events} from "../Types";
+import {ParentTransform, type Transform} from "../Transform";
 
 export interface BaseProps extends Events {
+    transform?: Transform;
     /** Absolute translation from the original geometry, in CSS pixels at the RAF timestamp. */
     offsetAt?: (timeMs: number) => {x: number, y: number};
     stroke?: string;
@@ -41,7 +43,9 @@ const Canvas = ({children}: { children: ReactNode }) => {
                     {...renderManager?.handlers}>
                 Canvas is unavailable in this browser.
             </canvas>
-            {renderManager && !direct && <RenderContext.Provider value={renderManager}>{children}</RenderContext.Provider>}
+            {renderManager && !direct && <RenderContext.Provider value={renderManager}>
+                <ParentTransform.Provider value={undefined}>{children}</ParentTransform.Provider>
+            </RenderContext.Provider>}
         </>
     );
 };

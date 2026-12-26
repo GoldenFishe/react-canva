@@ -49,7 +49,39 @@ function setup(canvas: HTMLCanvasElement) {
         gl.enableVertexAttribArray(index);
         gl.vertexAttribDivisor(index, 1);
     }
-    return {gl, size: gl.getUniformLocation(program, "size")};
+    const size = gl.getUniformLocation(program, "size");
+    if (!size || !matchesCanvas(gl, size)) {
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+        return null;
+    }
+    return {gl, size};
+}
+
+// GPU and Canvas 2D backends can round premultiplied colors differently.
+// Compare several blend depths once, before enabling the accelerated path.
+function matchesCanvas(gl: WebGL2RenderingContext, size: WebGLUniformLocation) {
+    const count = 32;
+    const probe = document.createElement("canvas");
+    probe.width = gl.canvas.width = count;
+    probe.height = gl.canvas.height = 2;
+    const ctx = probe.getContext("2d");
+    if (!ctx) return false;
+    const data = new Float32Array(count*5);
+    const bytes = new Uint8Array(data.buffer);
+    for (let i=0;i<count;i++) {
+        const rgba = [(i*73+50)%256,(i*29+75)%256,(i*57+21)%256,40+i%8*11];
+        data.set([i,0,count,1],i*5);
+        bytes.set(rgba,i*20+16);
+        ctx.fillStyle = "#" + rgba.map(v=>v.toString(16).padStart(2,"0")).join("");
+        ctx.fillRect(i,1,count-i,1);
+    }
+    gl.viewport(0,0,count,2);
+    gl.uniform2f(size,count,2);
+    gl.bufferData(gl.ARRAY_BUFFER,bytes,gl.STREAM_DRAW);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,count);
+    ctx.drawImage(gl.canvas,0,0);
+    const pixels = ctx.getImageData(0,0,count,2).data;
+    return pixels.subarray(0,count*4).every((v,i)=>v===pixels[i+count*4]);
 }
 
 // A single ordered instanced draw for pixel-aligned fills. Fractional edges

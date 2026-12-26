@@ -25,10 +25,11 @@
 <meta name="twitter:image:alt" content="react-canva — a ribbon of violet and orange canvas arcs">
 
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"react-canva","description":"Draw shapes, text and animations on HTML canvas with React and TypeScript. Try the interactive JSX playground and explore the component API.","version":"0.2.0","url":"https://goldenfishe.github.io/react-canva/","codeRepository":"https://github.com/GoldenFishe/react-canva","programmingLanguage":"TypeScript","inLanguage":"en","sameAs":"https://www.npmjs.com/package/react-canva","keywords":"React, HTML canvas, JSX, TypeScript, 2D graphics, animation","workExample":"https://goldenfishe.github.io/react-canva/demo/","license":"https://opensource.org/license/mit/","runtimePlatform":"Web browser"}
+{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"react-canva","description":"Draw shapes, text and animations on HTML canvas with React and TypeScript. Try the interactive JSX playground and explore the component API.","version":"0.3.0","url":"https://goldenfishe.github.io/react-canva/","codeRepository":"https://github.com/GoldenFishe/react-canva","programmingLanguage":"TypeScript","inLanguage":"en","sameAs":"https://www.npmjs.com/package/react-canva","keywords":"React, HTML canvas, JSX, TypeScript, 2D graphics, animation","workExample":"https://goldenfishe.github.io/react-canva/demo/","license":"https://opensource.org/license/mit/","runtimePlatform":"Web browser"}
 </script>
-  <script type="module" crossorigin src="/react-canva/assets/home-QZSrEyQD.js"></script>
-  <link rel="modulepreload" crossorigin href="/react-canva/assets/Line-zJfjxvDo.js">
+  <script type="module" crossorigin src="/react-canva/assets/home-CHX-PIEl.js"></script>
+  <link rel="modulepreload" crossorigin href="/react-canva/assets/Line-C38qBCYd.js">
+  <link rel="modulepreload" crossorigin href="/react-canva/assets/icons-9D0llDzg.js">
   <link rel="stylesheet" crossorigin href="/react-canva/assets/Line-D39W_9F3.css">
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
@@ -37,7 +38,7 @@
   <nav aria-label="Main">
     <a aria-current="page" href="/react-canva/">Overview</a>
     <a  href="/react-canva/demo/">Playground</a>
-    <a href="/react-canva/#api">API</a>
+    <a  href="/react-canva/api/">API</a>
   </nav>
   <div class="links">
     <a href="https://www.npmjs.com/package/react-canva" aria-label="react-canva on npm"><svg width="38" height="16" viewBox="0 0 18 7" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 0h18v6H9v1H5V6H0zM1 1v4h2V2h1v3h1V1zm5 0v5h2V5h2V1zm2 1h1v2H8zm3-1v4h2V2h1v3h1V2h1v3h1V1z"/></svg></a>
@@ -48,7 +49,7 @@
 <main id="main" class="wrap">
 <section class="hero" aria-label="Introduction">
   <div class="pitch">
-    <div class="eyebrow"><i></i> react-canva <span>v0.2.0</span></div>
+    <div class="eyebrow"><i></i> react-canva <span>v0.3.0</span></div>
     <h1>Draw on canvas<br>with <em>JSX.</em></h1>
     <p>Build interactive 2D graphics with React components. Draw shapes, handle pointer events and animate layers on a single HTML canvas.</p>
     <div class="actions">
@@ -84,16 +85,19 @@
     </div>
 </section>
 <section id="api">
-  <div class="section-heading"><div><div class="eyebrow">Component API</div><h2>Five building blocks.</h2></div>
+  <div class="section-heading"><div><div class="eyebrow">Component API</div><h2>Canvas components.</h2></div>
     <p>Coordinates are in CSS pixels. Use <code>fill</code> and <code>stroke</code> for color, <code>onClick</code> for interaction and <code>offsetAt</code> for motion.</p></div>
   <div class="reference">
     <div><h3>Canvas</h3><p>Fills its parent and tracks display density.</p><code>children</code></div>
     <div><h3>Rect</h3><p>Place a rectangle by its top left corner.</p><code>x, y, width, height</code></div>
     <div><h3>Arc</h3><p>Draw a circle or part of one. Angles use radians.</p><code>x, y, radius, startAngle, endAngle</code></div>
     <div><h3>Line</h3><p>Connect two points with a stroke.</p><code>x1, y1, x2, y2</code></div>
+    <div><h3>Path</h3><p>Draw SVG path data.</p><code>d</code></div>
+    <div><h3>Group</h3><p>Transform nested shapes together.</p><code>children, transform</code></div>
+    <div><h3>Image</h3><p>Place a bitmap at a given size.</p><code>src, x, y, width, height</code></div>
     <div><h3>Text</h3><p>Position a label on its alphabetic baseline.</p><code>x, y, text, font</code></div>
   </div>
-  <a class="textlink" href="https://github.com/GoldenFishe/react-canva#api">Read the full API on GitHub ↗</a>
+  <a class="textlink" href="/react-canva/api/">Explore the interactive API ↗</a>
 </section>
 </main>
 <footer><div class="wrap"><strong>react-canva</strong><a href="https://github.com/GoldenFishe/react-canva/issues">Report an issue ↗</a><a href="/react-canva/notices.txt">Third-party licenses</a></div></footer>

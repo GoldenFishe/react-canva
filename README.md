@@ -17,7 +17,7 @@
 npm install react-canva
 ```
 
-Use React and React DOM 18 or 19. ESM, CommonJS and TypeScript declarations are included. This README covers **0.2.0**. The npm badge shows the published version.
+Use React and React DOM 18 or 19. ESM, CommonJS and TypeScript declarations are included. This branch previews **0.3.0**. The install command fetches the published version shown by the npm badge. For the preview, build this branch and run `npm pack`, then install the resulting archive.
 
 ```tsx
 import { Canvas, Arc, Line } from "react-canva";
@@ -70,15 +70,45 @@ Keep the callback pure. Remove it to restore the original position. For user-fac
 
 ## API
 
+[API reference source](site/api/index.html) · [Preview locally](#development)
+
+
 | Component | Required props | Behavior |
 | --- | --- | --- |
 | `Canvas` | `children` | Hosts a responsive canvas. Put ordinary DOM controls alongside it. |
+| `Group` | `children` | Nest shapes with an optional transform. |
+| `Path` | `d` | Draw SVG path data using Path2D. |
+| `Image` | `src`, `x`, `y`, `width`, `height` | Load and draw a bitmap. Optional `crossOrigin`, `onLoad` and `onError`. |
 | `Rect` | `x`, `y`, `width`, `height` | Starts at the given corner. Signed dimensions are supported. |
 | `Arc` | `x`, `y`, `radius`, `startAngle`, `endAngle` | Angles use radians. Set `anticlockwise` to reverse the sweep. |
 | `Line` | `x1`, `y1`, `x2`, `y2` | Draws a stroke between endpoints. Defaults to black. |
 | `Text` | `x`, `y`, `text`, `font` | Accepts a CSS font string and uses the alphabetic baseline. |
 
 Give rectangles, arcs and text a `fill` or `stroke` to make them visible. Shapes also accept `lineWidth`, `lineCap`, `lineJoin`, `lineDashOffset`, `miterLimit` and `offsetAt`.
+
+### Groups, transforms and drag-and-drop
+
+```tsx
+import { Canvas, Group, Path, useDrag } from "react-canva";
+
+export default function DraggableTriangle() {
+  const drag = useDrag({ x: 120, y: 90 });
+  return (
+    <div>
+      <div style={{ width: 240, height: 180, touchAction: "none" }}>
+        <Canvas>
+          <Group transform={{ x: drag.x, y: drag.y, rotation: 0.3 }}>
+            <Path {...drag.bind} d="M0 -40L40 30H-40Z" fill="#6345ff" />
+          </Group>
+        </Canvas>
+      </div>
+      <button onClick={drag.reset}>Reset</button>
+    </div>
+  );
+}
+```
+
+A transform applies scale, clockwise rotation in radians and translation around an optional pivot. Its fields are `x`, `y`, `scaleX`, `scaleY`, `originX`, `originY` and `rotation`. Parent transforms apply last. The drag hook returns canvas-space coordinates, `bind`, `dragging` and `reset`. Bind to a shape and position its outer group as shown above.
 
 ### Pointer and mouse events
 
@@ -142,6 +172,12 @@ npm run site:dev
 | `npm run check` | Run type checks, lint, browser tests and both builds |
 
 Edit `site/` for website changes. Commit the generated `docs/` files with those changes. Only the library build, package metadata and README ship in the npm package.
+
+### Browser matrix and publishing
+
+Run `node node_modules/playwright/cli.js install chromium firefox webkit` for the additional engines. Set `TEST_BROWSER` to `chromium`, `firefox` or `webkit` for `npm test`. The default is installed Chrome. After building the site, use `npm run test:mobile` for touch emulation. On macOS, enable Safari remote automation and run `npm run test:safari`. See [the comparison harness](bench/README.md) for methodology.
+
+GitHub Actions checks pull requests and pushes to main. The publish job runs only for a published, non-prerelease GitHub Release whose tag matches the package version and whose commit belongs to main. It publishes the verified archive with npm provenance. Before the first release, the npm package owner must configure a GitHub Actions trusted publisher for `GoldenFishe/react-canva` and workflow `release.yml`, with publish permission. No long-lived npm token is used.
 
 ## License
 

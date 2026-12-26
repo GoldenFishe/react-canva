@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<!--head-->
+<link rel="stylesheet" href="/api/style.css">
+</head><body>
+<!--navigation-->
+<main id="main" class="wrap manual">
+  <div class="eyebrow">React-canva / v__VERSION__</div>
+  <h1>API reference</h1>
+  <p>Choose a component, change its props and copy the resulting TypeScript example.</p>
+  <div id="lab"></div>
+  <div class="chapters">
+    <aside><a href="#components">Components</a><a href="#styling">Paint &amp; motion</a><a href="#transform">Transforms</a><a href="#drag">Dragging</a><a href="#events">Events</a><a href="#types">Types</a></aside>
+    <article>
+      <section id="components">
+        <h2>Components</h2>
+        <p>Import named exports from <code>react-canva</code>. Dimensions and positions are numbers in CSS pixels. All listed props are required unless marked <code>?</code>. Give list items stable React keys. Use a client component in server-rendered frameworks.</p>
+        <h3>Canvas</h3><code>children: ReactNode</code>
+        <p>Fills the parent and adapts to display density and container changes. Set a height on the parent. Put keyboard controls alongside the canvas. Use <code>touch-action: none</code> on the interactive region when a gesture should drag instead of scrolling.</p>
+        <h3>Rect</h3><code>x, y, width, height: number</code>
+        <p>Starts at the given corner. Negative dimensions extend up or left. Set a fill or stroke.</p>
+        <h3>Arc</h3><code>x, y, radius, startAngle, endAngle: number · anticlockwise?: boolean</code>
+        <p>The center is (x, y). Angles are radians, starting on the positive X axis and increasing clockwise by default. Set the end angle to <code>2 * Math.PI</code> for a circle. Negative radii are skipped.</p>
+        <h3>Line</h3><code>x1, y1, x2, y2: number</code>
+        <p>Connects two endpoints. The default stroke is black. A line has no fill.</p>
+        <h3>Text</h3><code>x, y: number · text, font: string</code>
+        <p>Use a CSS font such as <code>bold 20px sans-serif</code>. Y is the alphabetic baseline. Hit testing uses measured ink bounds. Font loading triggers remeasurement.</p>
+        <h3>Path</h3><code>d: string</code>
+        <p>Pass SVG path data to the browser’s Path2D parser, for example <code>M20 20H90V90Z</code>. Pass just the path data, without an SVG document. Winding uses the canvas nonzero rule. Arbitrary paths can require a full repaint.</p>
+        <h3>Image</h3><code>src: string · x, y, width, height: number</code>
+        <p>The bitmap fills the destination rectangle. Transparent pixels still belong to its hit area. A changed URL removes the previous bitmap. Optional <code>onLoad(image: HTMLImageElement)</code> and <code>onError(src: string)</code> report the result. Set <code>crossOrigin</code> to <code>"anonymous"</code> or <code>"use-credentials"</code> when the server allows CORS. Cross-origin sources without CORS may prevent reading pixels.</p>
+        <h3>Group</h3><code>children: ReactNode · transform?: Transform</code>
+        <p>Groups nest coordinate systems. Paint and events belong to the individual shapes. Attach a drag binding to a handle inside a group and update the outer transform to move the whole group.</p>
+      </section>
+      <section id="styling"><h2>Paint &amp; motion</h2>
+        <p>All geometric shapes and text accept these optional paint properties. Images support transforms, events and motion.</p>
+        <dl>
+          <dt>fill, stroke</dt><dd>CSS color strings. Use a fill for interiors and a stroke for outlines. Transparent paint receives events.</dd>
+          <dt>lineWidth</dt><dd>Stroke width in pixels, default 1.</dd>
+          <dt>lineCap</dt><dd>butt (default), round or square.</dd>
+          <dt>lineJoin</dt><dd>miter (default), round or bevel.</dd>
+          <dt>miterLimit</dt><dd>Maximum miter ratio, default 10.</dd>
+          <dt>lineDashOffset</dt><dd>Canvas dash phase, default 0. Does not create a dash pattern.</dd>
+          <dt>offsetAt</dt><dd>Function receiving a frame timestamp in milliseconds. Return <code>{x, y}</code> as an absolute canvas-space displacement after transforms. Remove it to stop. Use pure functions and respect reduced motion.</dd>
+        </dl>
+      </section>
+      <section id="transform"><h2>Transforms</h2>
+        <p>Pass <code>transform</code> to any shape or group. Every field is optional. Scale around the local origin, rotate in radians, then translate. A parent transform applies after the child’s transform. Hit testing reverses the matrix. Singular transforms have no hit area.</p>
+        <dl>
+          <dt>x, y</dt><dd>Translation, default 0.</dd>
+          <dt>rotation</dt><dd>Clockwise radians, default 0.</dd>
+          <dt>scaleX, scaleY</dt><dd>Independent factors, default 1. Negative values mirror an axis.</dd>
+          <dt>originX, originY</dt><dd>Local pivot, default (0, 0).</dd>
+        </dl>
+      </section>
+      <section id="drag"><h2>useDrag</h2>
+        <p><code>useDrag(initial?: {x: number, y: number})</code> returns <code>x</code>, <code>y</code>, <code>dragging</code>, <code>bind</code> and <code>reset()</code>. The default initial position is (0, 0). Spread <code>bind</code> onto a shape and use the returned coordinates in canvas space. The primary pointer is captured. Release commits the position, cancellation restores the starting point, and reset restores the initial position.</p>
+      </section>
+      <section id="events"><h2>Events</h2>
+        <p>Handlers receive <code>EventRenderObject</code> with the mounted shape’s <code>id</code>, <code>type</code>, handler name <code>eventType</code> and React <code>event</code>. Capture runs back to front. Regular handlers start at the topmost hit. Call <code>event.stopPropagation()</code> to stop delivery.</p>
+        <details><summary>All 40 handler names</summary><div id="event-list"></div></details>
+      </section>
+      <section id="types"><h2>Types</h2>
+        <p>Use <code>RenderObjectTypes</code> for runtime discrimination. Values are RECT, ARC, LINE, TEXT, PATH and IMAGE.</p>
+        <p>Type exports include <code>BaseProps</code>, <code>RectProps</code>, <code>ArcProps</code>, <code>LineProps</code>, <code>TextProps</code>, <code>PathProps</code>, <code>ImageProps</code>, <code>GroupProps</code>, <code>Transform</code>, <code>Events</code>, <code>EventName</code> and <code>EventRenderObject</code>.</p>
+      </section>
+    </article>
+  </div>
+</main>
+<script type="module" src="/api/examples.tsx"></script>
+</body></html>
