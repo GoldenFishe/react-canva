@@ -70,7 +70,7 @@ Keep the callback pure. Remove it to restore the original position. For user-fac
 
 ## API
 
-[Interactive API reference](https://goldenfishe.github.io/react-canva/api/) · [Preview locally](#development)
+[API reference source](site/api/index.html) · [Preview locally](#development)
 
 
 | Component | Required props | Behavior |
@@ -94,12 +94,14 @@ import { Canvas, Group, Path, useDrag } from "react-canva";
 export default function DraggableTriangle() {
   const drag = useDrag({ x: 120, y: 90 });
   return (
-    <div style={{ width: 240, height: 180, touchAction: "none" }}>
-      <Canvas>
-        <Group transform={{ x: drag.x, y: drag.y, rotation: 0.3 }}>
-          <Path {...drag.bind} d="M0 -40L40 30H-40Z" fill="#6345ff" />
-        </Group>
-      </Canvas>
+    <div>
+      <div style={{ width: 240, height: 180, touchAction: "none" }}>
+        <Canvas>
+          <Group transform={{ x: drag.x, y: drag.y, rotation: 0.3 }}>
+            <Path {...drag.bind} d="M0 -40L40 30H-40Z" fill="#6345ff" />
+          </Group>
+        </Canvas>
+      </div>
       <button onClick={drag.reset}>Reset</button>
     </div>
   );
