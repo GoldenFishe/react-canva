@@ -1,6 +1,7 @@
 import {spawn} from "node:child_process";
 import {setTimeout as sleep} from "node:timers/promises";
 import assert from "node:assert/strict";
+import {PNG} from "pngjs";
 import {base,startSite} from "./site-server.mjs";
 
 if(process.platform!=="darwin")throw Error("Requires Safari on macOS");
@@ -22,6 +23,33 @@ try{
     session="/session/"+info.sessionId;
     console.log("Native Safari",info.capabilities.browserVersion);
     const js=script=>command(session+"/execute/sync",{script,args:[]});
+    async function verifyCanvas(selector) {
+        await check("document.querySelector('"+selector+"')?.height>0");
+        const rect = await js(`
+            const c=document.querySelector('${selector}');
+            c.scrollIntoView({block:'center'});
+            const r=c.getBoundingClientRect();
+            let readback;
+            try {readback=c.getContext('2d').getImageData(0,0,1,1).data.length}
+            catch(e){readback=e.name+' '+e.message}
+            return {x:r.x,y:r.y,w:r.width,h:r.height,vw:innerWidth,vh:innerHeight,
+                width:c.width,height:c.height,readback};
+        `);
+        console.log(selector,rect);
+        // Validate pixels that Safari composited into the viewport, independent
+        // of in-page canvas readback permissions in a WebDriver session.
+        const png=PNG.sync.read(Buffer.from(await command(session+"/screenshot"),"base64"));
+        const sx=png.width/rect.vw, sy=png.height/rect.vh;
+        let ink=0;
+        for(let y=Math.max(0,Math.ceil(rect.y*sy));y<Math.min(png.height,(rect.y+rect.h)*sy);y++){
+            for(let x=Math.max(0,Math.ceil(rect.x*sx));x<Math.min(png.width,(rect.x+rect.w)*sx);x++){
+                const i=(y*png.width+x)*4;
+                const r=png.data[i],g=png.data[i+1],b=png.data[i+2];
+                if(Math.max(r,g,b)-Math.min(r,g,b)>60)ink++;
+            }
+        }
+        assert.ok(ink>100,selector+" missing colored content: "+ink+" pixels");
+    }
     const check=async expression=>{
         for(let n=0;n<60;n++){
             if(await js("return !!("+expression+")"))return;
@@ -31,8 +59,7 @@ try{
     };
     for(const route of ["","demo/","api/"]){
         await command(session+"/url",{url:base+route});
-        await check("document.querySelector('canvas')?.width>0");
-        await check("Array.from(document.querySelectorAll('canvas')).some(c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(v=>v>0))");
+        await verifyCanvas(route==="demo/" ? ".board canvas" : route==="api/" ? "#preview canvas" : "#art canvas");
         if(route==="demo/"){
             await js("document.querySelector('[aria-label=\"Add Text\"]').click()");
             await check("document.querySelector('.fields input[type=text]')");
@@ -42,7 +69,7 @@ try{
             for(const name of ["Path","Group","Image","useDrag"]){
                 await js("document.querySelector('[data-name="+name+"]').click()");
                 await check("document.querySelector('#example').textContent.includes('"+name+"')");
-                await check("document.querySelector('#preview canvas')?.getContext('2d').getImageData(0,0,200,170).data.some(v=>v>0)");
+                await verifyCanvas("#preview canvas");
             }
         }else{
             await js("document.querySelector('[aria-label=\"Next artwork\"]').click()");
